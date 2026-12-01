@@ -57,7 +57,7 @@ a:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; border-ra
 .lg-doc li { margin: 0 0 12px; padding-left: 4px; }
 .lg-doc li::marker { color: var(--pink-700); font-weight: 600; }
 .lg-doc b { color: var(--paper-ink); font-weight: 600; }
-.lg-doc code { padding: 1px 6px; border-radius: 6px; background: var(--paper); border: 1px solid var(--paper-line); font-size: .9em; }
+.lg-doc code { padding: 1px 6px; border-radius: 6px; background: var(--paper); border: 1px solid var(--paper-line); font-size: .9em; overflow-wrap: anywhere; }
 .lg-card { margin: 0 0 16px; padding: 20px 22px; border-radius: 18px; background: #fff; border: 1px solid var(--paper-line); }
 .lg-dl { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 12px 20px; margin: 0; }
 .lg-dl dt { color: var(--paper-ink); font-weight: 600; }

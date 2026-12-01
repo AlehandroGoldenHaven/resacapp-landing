@@ -721,88 +721,16 @@
   }
 
   /* =========================================================
-     Contact form
-     - With data-endpoint (Google Apps Script web app, see formulario/):
-       sends the message, which is saved in a sheet and emailed to support.
-     - Without it, or if sending fails: opens the visitor's email app with
-       the message ready for data-mail, so nothing is lost.
+     Contact form (FunnelUp CRM embed, see form_embed.js)
+     The embed hides the iframe until the form reports it has loaded.
+     If that never happens (blocked script, frozen background tab), show it anyway.
      ========================================================= */
-  const form = $('[data-contact]');
-  if (form) {
-    const status = $('[data-form-status]', form);
-    const submitBtn = $('button[type="submit"]', form);
-    const submitHtml = submitBtn.innerHTML;
-    const mail = form.dataset.mail || 'soporte@resacapp.com';
-    const mailtoFor = (d) => 'mailto:' + mail
-      + '?subject=' + encodeURIComponent('Contacto desde resacapp.com · ' + d.nombre)
-      + '&body=' + encodeURIComponent('Nombre: ' + d.nombre + '\nCorreo: ' + d.correo + '\nTeléfono: ' + (d.telefono || '—') + '\n\n' + d.uso);
-    const say = (text, linkHref, isError) => {
-      status.classList.toggle('is-error', !!isError);
-      status.textContent = text;
-      if (linkHref) {
-        const a = document.createElement('a');
-        a.href = linkHref; a.textContent = mail;
-        status.append(a, '.');
-      }
-    };
-    const setErr = (input, msg) => {
-      const f = input.closest('.field');
-      let e = $('.err', f);
-      if (msg) {
-        f.classList.add('is-err'); input.setAttribute('aria-invalid', 'true');
-        if (!e) { e = document.createElement('span'); e.className = 'err'; e.id = input.id + '-err'; f.appendChild(e); input.setAttribute('aria-describedby', e.id); }
-        e.textContent = msg;
-      } else { f.classList.remove('is-err'); input.removeAttribute('aria-invalid'); if (e) e.remove(); input.removeAttribute('aria-describedby'); }
-    };
-    const check = () => {
-      let bad = null;
-      const n = form.nombre, c = form.correo, u = form.uso;
-      if (!n.value.trim()) { setErr(n, 'Escribe tu nombre.'); bad = bad || n; } else setErr(n);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.value.trim())) { setErr(c, 'Revisa el correo: falta la @ o el dominio.'); bad = bad || c; } else setErr(c);
-      if (!u.value.trim()) { setErr(u, 'Cuéntanos brevemente para qué la usarías.'); bad = bad || u; } else setErr(u);
-      return bad;
-    };
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (submitBtn.disabled) return;
-      const bad = check();
-      if (bad) { bad.focus(); say(''); return; }
-      const d = {
-        nombre: form.nombre.value.trim(),
-        correo: form.correo.value.trim(),
-        telefono: form.telefono.value.trim(),
-        uso: form.uso.value.trim(),
-        web: form.web ? form.web.value : '',
-      };
-      const name = d.nombre.split(' ')[0];
-      const endpoint = (form.dataset.endpoint || '').trim();
-
-      if (!endpoint) {
-        window.location.href = mailtoFor(d);
-        say('Hemos abierto tu correo con el mensaje preparado. Solo tienes que enviarlo. Si no se ha abierto, escríbenos a ', mailtoFor(d));
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Enviando…';
-      say('');
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 15000);
-      try {
-        const res = await fetch(endpoint, { method: 'POST', body: new URLSearchParams(d), signal: ctrl.signal });
-        const out = await res.json();
-        if (!out.ok) throw new Error(out.error || 'error');
-        say(`¡Gracias, ${name}! Hemos recibido tu mensaje y te responderemos pronto.`);
-        form.reset();
-      } catch (err) {
-        say('No hemos podido enviar el mensaje. Escríbenos directamente a ', mailtoFor(d), true);
-      } finally {
-        clearTimeout(timer);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = submitHtml;
-      }
-    });
-    $$('.field input, .field textarea', form).forEach((i) => i.addEventListener('input', () => { if (i.closest('.field').classList.contains('is-err')) check(); }));
+  const crm = $('.crm-form iframe');
+  if (crm) {
+    setTimeout(() => {
+      if (getComputedStyle(crm).visibility !== 'hidden') return;
+      Object.assign(crm.style, { visibility: 'visible', opacity: '1', position: 'relative', left: '0', pointerEvents: 'auto', height: '720px' });
+    }, 12000);
   }
 
   /* =========================================================
